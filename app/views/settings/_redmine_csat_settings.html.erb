@@ -53,10 +53,15 @@
                                       csat_settings['customer_role_id'].to_s) %>
   </p>
   <p>
-    <%= label_tag 'settings_owner_email_custom_field_id', l(:field_csat_owner_email_field) %>
-    <%= select_tag 'settings[owner_email_custom_field_id]',
-                   options_for_select([[l(:label_none), '']] + IssueCustomField.sorted.map { |f| [f.name, f.id] },
-                                      csat_settings['owner_email_custom_field_id'].to_s) %>
+    <%= label_tag 'settings_owner_email_custom_field_ids', l(:field_csat_owner_email_fields) %>
+    <%# Clears the single-field setting used before 0.2.0 once the new list is saved. %>
+    <%= hidden_field_tag 'settings[owner_email_custom_field_id]', '', id: nil %>
+    <%= hidden_field_tag 'settings[owner_email_custom_field_ids][]', '', id: nil %>
+    <%= select_tag 'settings[owner_email_custom_field_ids][]',
+                   options_from_collection_for_select(IssueCustomField.sorted, :id, :name,
+                                                      RedmineCsat::Settings.owner_email_custom_field_ids),
+                   multiple: true, size: 6, id: 'settings_owner_email_custom_field_ids' %>
+    <em class="info"><%= l(:text_csat_owner_email_fields_info) %></em>
   </p>
   <p>
     <%= label_tag 'settings_cooldown_days', l(:field_csat_cooldown_days) %>

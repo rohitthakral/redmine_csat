@@ -156,6 +156,10 @@ Use one or both of these:
   addresses (separated by commas, semicolons or spaces), the first valid one
   is used.
 
+  You can select several fields, for example `owner-email` and
+  `contact-email`. They are checked in the order of Redmine's custom field
+  list, so drag the preferred field higher there.
+
 ### Step 2: Global settings
 
 Go to **Administration → Plugins → Redmine CSAT → Configure**.
@@ -175,7 +179,7 @@ Go to **Administration → Plugins → Redmine CSAT → Configure**.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Customer role | none | The role that identifies customers. |
-| Fallback owner-email issue field | none | Issue custom field used when no customer user is found. |
+| Fallback owner-email issue fields | none | One or more issue custom fields used when no customer user is found. They are checked in the order of Redmine's custom field list (**Administration → Custom fields**), and the first valid address is used. |
 | Minimum days between surveys to the same email | 14 | One address receives at most one survey in this period, whichever issue it came from. 0 turns this off. |
 
 **Survey email**
@@ -344,7 +348,8 @@ them outside Redmine.
    - If exactly one matches, they receive the survey.
    - If several match and the author is one of them, the author receives it.
    - Otherwise, no customer user is chosen.
-2. If no customer user is chosen, the owner-email custom field is used.
+2. If no customer user is chosen, the owner-email custom fields are checked in
+   order, and the first valid address is used.
 3. If neither gives a valid address, no survey is sent.
 4. The cooldown is checked against the normalised (lower-cased) address,
    wherever it came from.
@@ -419,7 +424,7 @@ with `[redmine_csat]`. Then check that:
 - the issue really changed into the trigger status (editing an issue that is
   already closed does not count);
 - the issue has not been surveyed before;
-- a customer can be found (customer role or owner-email field);
+- a customer can be found (customer role or owner-email fields);
 - the address is not in its cooldown period;
 - Redmine can send email at all (**Administration → Settings → Email
   notifications → Send a test email**).

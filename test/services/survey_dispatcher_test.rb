@@ -78,10 +78,10 @@ class RedmineCsatSurveyDispatcherTest < ActiveSupport::TestCase
     assert_equal 'cooldown_active', RedmineCsat::SurveyDispatcher.new(issue).call.reason
   end
 
-  test 'falls back to the owner-email custom field' do
+  test 'falls back to an owner-email custom field' do
     field = IssueCustomField.create!(name: 'owner-email', field_format: 'string', is_for_all: true,
                                      tracker_ids: Tracker.pluck(:id))
-    configure_csat('customer_role_id' => '', 'owner_email_custom_field_id' => field.id.to_s)
+    configure_csat('customer_role_id' => '', 'owner_email_custom_field_ids' => ['', field.id.to_s])
     issue = Issue.find(1)
     issue.custom_field_values = { field.id.to_s => 'not-an-email; Owner@Example.com' }
     issue.save!
@@ -92,6 +92,38 @@ class RedmineCsatSurveyDispatcherTest < ActiveSupport::TestCase
     assert_kind_of RedmineCsatRequest, request
     assert_equal 'owner@example.com', request.recipient_email_normalized
     assert_nil request.customer_user
+  end
+
+  test 'several owner-email fields are checked in custom field order' do
+    first = IssueCustomField.create!(name: 'owner-email', field_format: 'string', is_for_all: true,
+                                     tracker_ids: Tracker.pluck(:id))
+    second = IssueCustomField.create!(name: 'contact-email', field_format: 'string', is_for_all: true,
+                                      tracker_ids: Tracker.pluck(:id))
+    configure_csat('customer_role_id' => '', 'owner_email_custom_field_ids' => [second.id.to_s, first.id.to_s])
+    issue = Issue.find(1)
+    issue.custom_field_values = { first.id.to_s => 'not an address', second.id.to_s => 'contact@example.com' }
+    issue.save!
+    issue.status_id = 5
+
+    assert_equal 'contact@example.com', RedmineCsat::SurveyDispatcher.new(issue).call.recipient_email_normalized
+
+    issue = Issue.find(1)
+    issue.custom_field_values = { first.id.to_s => 'owner@example.com' }
+    issue.save!
+    RedmineCsatRequest.delete_all
+    issue.status_id = 5
+
+    assert_equal 'owner@example.com', RedmineCsat::SurveyDispatcher.new(issue).call.recipient_email_normalized
+  end
+
+  test 'the single owner-email field saved before 0.2.0 still works' do
+    field = IssueCustomField.create!(name: 'owner-email', field_format: 'string', is_for_all: true,
+                                     tracker_ids: Tracker.pluck(:id))
+    configure_csat('customer_role_id' => '', 'owner_email_custom_field_id' => field.id.to_s)
+    assert_equal [field.id], RedmineCsat::Settings.owner_email_custom_field_ids
+
+    configure_csat('owner_email_custom_field_id' => '', 'owner_email_custom_field_ids' => [''])
+    assert_empty RedmineCsat::Settings.owner_email_custom_field_ids
   end
 
   test 'only the selected trackers are surveyed' do
