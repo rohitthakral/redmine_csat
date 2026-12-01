@@ -4,10 +4,13 @@
     hidden_field_tag("settings[#{key}]", '0', id: nil) +
       check_box_tag("settings[#{key}]", '1', csat_settings[key].to_s == '1', id: "settings_#{key}")
   end
-  # Only users who can be assigned issues somewhere are offered as assignees,
-  # which keeps the list short on large installations.
+  # Only users and groups that can be assigned issues somewhere are offered as
+  # assignees, which keeps the list short on large installations.
   assignable_user_ids = Member.joins(:roles).where(roles: { assignable: true }).select(:user_id)
   assignable_users = User.active.where(id: assignable_user_ids).sorted.to_a
+  assignable_groups = Group.givable.active.where(id: assignable_user_ids).sorted.to_a
+  assignee_options = { l(:label_user_plural) => assignable_users.map { |u| [u.name, u.id] } }
+  assignee_options[l(:label_group_plural)] = assignable_groups.map { |g| [g.name, g.id] } if assignable_groups.any?
   active_users = User.active.where(id: Member.select(:user_id)).or(User.active.where(admin: true)).sorted.to_a
 %>
 
@@ -181,9 +184,12 @@
   <p>
     <%= label_tag 'settings_follow_up_assignee_id', l(:field_csat_follow_up_assignee) %>
     <%= select_tag 'settings[follow_up_assignee_id]',
-                   options_for_select([[l(:label_none), '']] + assignable_users.map { |u| [u.name, u.id] },
-                                      csat_settings['follow_up_assignee_id'].to_s) %>
+                   options_for_select([[l(:label_none), '']], csat_settings['follow_up_assignee_id'].to_s) +
+                     grouped_options_for_select(assignee_options, csat_settings['follow_up_assignee_id'].to_s) %>
     <em class="info"><%= l(:text_csat_assignee_info) %></em>
+    <% if assignable_groups.any? && !Setting.issue_group_assignment? %>
+      <em class="info"><strong><%= l(:text_csat_group_assignment_disabled) %></strong></em>
+    <% end %>
   </p>
   <p>
     <%= label_tag 'settings_follow_up_author_id', l(:field_csat_follow_up_author) %>

@@ -213,7 +213,7 @@ section use the values in the form, including changes you haven't saved yet.
 | Create a follow-up issue for Poor | off | Creates one issue per Poor answer. It is linked to the rated issue with a *related to* relation when cross-project relations allow it. |
 | Follow-up project | same project | Use a separate internal project (for example *Customer success*) so customers never see follow-ups. |
 | Follow-up tracker | same tracker | Used when enabled in the follow-up project; otherwise the rated issue's tracker, then the project's first tracker. |
-| Follow-up assignee | none | Must be assignable in the follow-up project. If not, the issue is created unassigned and a warning is logged. |
+| Follow-up assignee | none | A user or a group (for example a *Customer success* team). It must be assignable in the follow-up project. A group also needs Redmine's *Allow issue assignment to groups* setting turned on (**Administration → Settings → Issue tracking**). If the assignee can't be used, the issue is created unassigned and a warning is logged. |
 | Follow-up author | assignee of the rated issue, else the first administrator | User shown as the author of follow-ups and their notes. |
 | Make follow-up issues private | on | Recommended when follow-ups go into the customer's own project. |
 

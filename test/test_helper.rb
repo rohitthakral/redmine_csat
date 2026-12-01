@@ -4,7 +4,7 @@ require File.expand_path('../../../test/test_helper', __dir__)
 
 module RedmineCsatTestHelper
   CSAT_FIXTURES = %i[
-    projects users email_addresses user_preferences roles members member_roles
+    projects users groups_users email_addresses user_preferences roles members member_roles
     issues issue_statuses trackers projects_trackers enabled_modules enumerations
     workflows journals journal_details custom_fields custom_values
     custom_fields_projects custom_fields_trackers

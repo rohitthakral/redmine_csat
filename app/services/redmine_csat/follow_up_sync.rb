@@ -136,12 +136,19 @@ module RedmineCsat
       assignee_id = Settings.follow_up_assignee_id
       return unless assignee_id
 
+      # The assignee can be a user or a group. Redmine only lists groups as
+      # assignable when "Allow issue assignment to groups" is turned on.
       assignee = Principal.find_by(id: assignee_id)
       if assignee && project.assignable_users(tracker).include?(assignee)
         issue.assigned_to = assignee
       else
-        Rails.logger.warn("[redmine_csat] follow-up assignee ##{assignee_id} is not assignable " \
-                          "in project #{project.identifier}; leaving the follow-up unassigned")
+        reason = if assignee.is_a?(Group) && !Setting.issue_group_assignment?
+                   'issue assignment to groups is turned off in Redmine'
+                 else
+                   "it is not assignable in project #{project.identifier}"
+                 end
+        Rails.logger.warn("[redmine_csat] follow-up assignee ##{assignee_id} was not used because " \
+                          "#{reason}; leaving the follow-up unassigned")
       end
     end
 
