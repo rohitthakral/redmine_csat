@@ -23,6 +23,15 @@
                    multiple: true, size: 6, id: 'settings_trigger_status_ids' %>
   </p>
   <p>
+    <%= label_tag 'settings_trigger_tracker_ids', l(:field_csat_trigger_trackers) %>
+    <%= hidden_field_tag 'settings[trigger_tracker_ids][]', '', id: nil %>
+    <%= select_tag 'settings[trigger_tracker_ids][]',
+                   options_from_collection_for_select(Tracker.sorted, :id, :name,
+                                                      Array(csat_settings['trigger_tracker_ids']).map(&:to_i)),
+                   multiple: true, size: 6, id: 'settings_trigger_tracker_ids' %>
+    <em class="info"><%= l(:text_csat_trigger_trackers_info) %></em>
+  </p>
+  <p>
     <%= label_tag 'settings_minimum_issue_age_hours', l(:field_csat_minimum_issue_age_hours) %>
     <%= number_field_tag 'settings[minimum_issue_age_hours]', csat_settings['minimum_issue_age_hours'], min: 0 %>
   </p>

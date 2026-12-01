@@ -28,9 +28,9 @@ automatically.
 
 1. An issue changes into one of the configured **trigger statuses**.
 2. The plugin finds the customer (see [Who receives the survey](#who-receives-the-survey))
-   and checks that this is allowed: the module is enabled, there is no earlier
-   survey for this issue, the issue is old enough, and the email address is
-   not in its cooldown period.
+   and checks that this is allowed: the module is enabled, the issue's tracker
+   is one you survey, there is no earlier survey for this issue, the issue is
+   old enough, and the email address is not in its cooldown period.
 3. One email is sent with three buttons: Great, OK and Poor. Each button is a
    unique link. Only a SHA-256 digest of the link token is stored.
 4. Clicking a button opens a page with that rating pre-selected and an optional
@@ -166,6 +166,7 @@ Go to **Administration → Plugins → Redmine CSAT → Configure**.
 | --- | --- | --- |
 | Enable CSAT | on | Master switch. When off, nothing is sent and survey links stop working. |
 | Trigger statuses | none | Statuses that send a survey when an issue moves into them. Usually *Closed* and/or *Resolved*. **No survey is sent until at least one is selected.** |
+| Trackers to survey | none (every tracker) | Only issues of the selected trackers get a survey, for example *Support* but not *Bug* or *Feature*. Leave all unselected to survey every tracker. |
 | Minimum issue age in hours | 0 | Skip issues created less than this many hours ago (for example quick spam or duplicates). |
 | Send emails in the background | off | Uses `deliver_later`. Only enable this if Redmine has a reliable Active Job backend (Sidekiq, GoodJob and so on). Redmine's default in-process queue loses jobs on restart. |
 
@@ -413,6 +414,8 @@ with `[redmine_csat]`. Then check that:
 
 - the plugin is enabled and at least one trigger status is selected;
 - the project has the *Customer satisfaction* module enabled;
+- the issue's tracker is selected under *Trackers to survey* (or none are
+  selected);
 - the issue really changed into the trigger status (editing an issue that is
   already closed does not count);
 - the issue has not been surveyed before;

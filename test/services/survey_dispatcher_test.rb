@@ -94,6 +94,23 @@ class RedmineCsatSurveyDispatcherTest < ActiveSupport::TestCase
     assert_nil request.customer_user
   end
 
+  test 'only the selected trackers are surveyed' do
+    issue = Issue.find(1)
+    other_tracker = Tracker.where.not(id: issue.tracker_id).first
+    configure_csat('trigger_tracker_ids' => ['', other_tracker.id.to_s])
+    issue.status_id = 5
+    assert_equal 'tracker_not_configured', RedmineCsat::SurveyDispatcher.new(issue).call.reason
+
+    configure_csat('trigger_tracker_ids' => ['', issue.tracker_id.to_s])
+    assert_kind_of RedmineCsatRequest, RedmineCsat::SurveyDispatcher.new(issue).call
+  end
+
+  test 'every tracker is surveyed when none is selected' do
+    configure_csat('trigger_tracker_ids' => [''])
+    close_issue(Issue.find(1))
+    assert RedmineCsatRequest.exists?(issue_id: 1)
+  end
+
   test 'nothing is sent when the project module is disabled' do
     Project.find(1).disable_module!(:redmine_csat)
     close_issue(Issue.find(1))

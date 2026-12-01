@@ -46,6 +46,8 @@ en:
   field_csat_customer_role: Customer role
   field_csat_owner_email_field: Fallback owner-email issue field
   field_csat_trigger_statuses: Trigger statuses
+  field_csat_trigger_trackers: Trackers to survey
+  text_csat_trigger_trackers_info: Only issues of these trackers get a survey. Select none to survey every tracker. Hold Ctrl (Cmd on a Mac) to select several or to clear a selection.
   field_csat_cooldown_days: Minimum days between surveys to the same email
   field_csat_minimum_issue_age_hours: Minimum issue age in hours
   field_csat_deliver_async: Send emails in the background

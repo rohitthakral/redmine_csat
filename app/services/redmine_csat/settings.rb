@@ -13,6 +13,7 @@ module RedmineCsat
       'customer_role_id' => '',
       'owner_email_custom_field_id' => '',
       'trigger_status_ids' => [],
+      'trigger_tracker_ids' => [],
       'cooldown_days' => '14',
       'minimum_issue_age_hours' => '0',
       'link_validity_days' => '60',
@@ -72,6 +73,12 @@ module RedmineCsat
       def role_id = int(data['customer_role_id'])
       def owner_email_custom_field_id = int(data['owner_email_custom_field_id'])
       def trigger_status_ids = Array(data['trigger_status_ids']).filter_map { |v| int(v) }.uniq
+      # Empty means every tracker.
+      def trigger_tracker_ids = Array(data['trigger_tracker_ids']).filter_map { |v| int(v) }.uniq
+
+      def tracker_surveyed?(tracker_id)
+        trigger_tracker_ids.empty? || trigger_tracker_ids.include?(tracker_id)
+      end
       def cooldown_days = non_negative(data['cooldown_days'])
       def minimum_issue_age_hours = non_negative(data['minimum_issue_age_hours'])
       def link_validity_days = non_negative(data['link_validity_days'])
