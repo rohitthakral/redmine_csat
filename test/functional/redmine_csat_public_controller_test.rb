@@ -114,6 +114,32 @@ class RedmineCsatPublicControllerTest < Redmine::ControllerTest
     assert_response 404
   end
 
+  test 'follow-ups can be assigned to a group' do
+    group = Group.find(10)
+    Member.create!(principal: group, project_id: 1, role_ids: [2])
+    configure_csat('create_follow_up_on_poor' => '1', 'follow_up_assignee_id' => group.id.to_s)
+
+    with_settings issue_group_assignment: '1' do
+      post :submit, params: { token: 'tok', rating: 'poor' }
+    end
+
+    assert_equal group, @csat_request.reload.csat_response.follow_up_issue.assigned_to
+  end
+
+  test 'a group assignee is skipped when Redmine does not allow group assignment' do
+    group = Group.find(10)
+    Member.create!(principal: group, project_id: 1, role_ids: [2])
+    configure_csat('create_follow_up_on_poor' => '1', 'follow_up_assignee_id' => group.id.to_s)
+
+    with_settings issue_group_assignment: '0' do
+      post :submit, params: { token: 'tok', rating: 'poor' }
+    end
+
+    follow_up = @csat_request.reload.csat_response.follow_up_issue
+    assert follow_up
+    assert_nil follow_up.assigned_to
+  end
+
   test 'a follow-up that cannot be created is recorded on the response' do
     configure_csat('create_follow_up_on_poor' => '1', 'follow_up_project_id' => '1')
     Project.find(1).trackers.clear

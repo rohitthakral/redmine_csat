@@ -28,9 +28,9 @@ automatically.
 
 1. An issue changes into one of the configured **trigger statuses**.
 2. The plugin finds the customer (see [Who receives the survey](#who-receives-the-survey))
-   and checks that this is allowed: the module is enabled, there is no earlier
-   survey for this issue, the issue is old enough, and the email address is
-   not in its cooldown period.
+   and checks that this is allowed: the module is enabled, the issue's tracker
+   is one you survey, there is no earlier survey for this issue, the issue is
+   old enough, and the email address is not in its cooldown period.
 3. One email is sent with three buttons: Great, OK and Poor. Each button is a
    unique link. Only a SHA-256 digest of the link token is stored.
 4. Clicking a button opens a page with that rating pre-selected and an optional
@@ -156,6 +156,10 @@ Use one or both of these:
   addresses (separated by commas, semicolons or spaces), the first valid one
   is used.
 
+  You can select several fields, for example `owner-email` and
+  `contact-email`. They are checked in the order of Redmine's custom field
+  list, so drag the preferred field higher there.
+
 ### Step 2: Global settings
 
 Go to **Administration → Plugins → Redmine CSAT → Configure**.
@@ -166,6 +170,7 @@ Go to **Administration → Plugins → Redmine CSAT → Configure**.
 | --- | --- | --- |
 | Enable CSAT | on | Master switch. When off, nothing is sent and survey links stop working. |
 | Trigger statuses | none | Statuses that send a survey when an issue moves into them. Usually *Closed* and/or *Resolved*. **No survey is sent until at least one is selected.** |
+| Trackers to survey | none (every tracker) | Only issues of the selected trackers get a survey, for example *Support* but not *Bug* or *Feature*. Leave all unselected to survey every tracker. |
 | Minimum issue age in hours | 0 | Skip issues created less than this many hours ago (for example quick spam or duplicates). |
 | Send emails in the background | off | Uses `deliver_later`. Only enable this if Redmine has a reliable Active Job backend (Sidekiq, GoodJob and so on). Redmine's default in-process queue loses jobs on restart. |
 
@@ -174,7 +179,7 @@ Go to **Administration → Plugins → Redmine CSAT → Configure**.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Customer role | none | The role that identifies customers. |
-| Fallback owner-email issue field | none | Issue custom field used when no customer user is found. |
+| Fallback owner-email issue fields | none | One or more issue custom fields used when no customer user is found. They are checked in the order of Redmine's custom field list (**Administration → Custom fields**), and the first valid address is used. |
 | Minimum days between surveys to the same email | 14 | One address receives at most one survey in this period, whichever issue it came from. 0 turns this off. |
 
 **Survey email**
@@ -212,7 +217,7 @@ section use the values in the form, including changes you haven't saved yet.
 | Create a follow-up issue for Poor | off | Creates one issue per Poor answer. It is linked to the rated issue with a *related to* relation when cross-project relations allow it. |
 | Follow-up project | same project | Use a separate internal project (for example *Customer success*) so customers never see follow-ups. |
 | Follow-up tracker | same tracker | Used when enabled in the follow-up project; otherwise the rated issue's tracker, then the project's first tracker. |
-| Follow-up assignee | none | Must be assignable in the follow-up project. If not, the issue is created unassigned and a warning is logged. |
+| Follow-up assignee | none | A user or a group (for example a *Customer success* team). It must be assignable in the follow-up project. A group also needs Redmine's *Allow issue assignment to groups* setting turned on (**Administration → Settings → Issue tracking**). If the assignee can't be used, the issue is created unassigned and a warning is logged. |
 | Follow-up author | assignee of the rated issue, else the first administrator | User shown as the author of follow-ups and their notes. |
 | Make follow-up issues private | on | Recommended when follow-ups go into the customer's own project. |
 
@@ -343,7 +348,8 @@ them outside Redmine.
    - If exactly one matches, they receive the survey.
    - If several match and the author is one of them, the author receives it.
    - Otherwise, no customer user is chosen.
-2. If no customer user is chosen, the owner-email custom field is used.
+2. If no customer user is chosen, the owner-email custom fields are checked in
+   order, and the first valid address is used.
 3. If neither gives a valid address, no survey is sent.
 4. The cooldown is checked against the normalised (lower-cased) address,
    wherever it came from.
@@ -413,10 +419,12 @@ with `[redmine_csat]`. Then check that:
 
 - the plugin is enabled and at least one trigger status is selected;
 - the project has the *Customer satisfaction* module enabled;
+- the issue's tracker is selected under *Trackers to survey* (or none are
+  selected);
 - the issue really changed into the trigger status (editing an issue that is
   already closed does not count);
 - the issue has not been surveyed before;
-- a customer can be found (customer role or owner-email field);
+- a customer can be found (customer role or owner-email fields);
 - the address is not in its cooldown period;
 - Redmine can send email at all (**Administration → Settings → Email
   notifications → Send a test email**).

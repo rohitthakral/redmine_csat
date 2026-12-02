@@ -40,14 +40,27 @@ module RedmineCsat
       eligible.include?(issue.author) ? issue.author : nil
     end
 
-    # The field may hold several addresses separated by commas, semicolons or
-    # whitespace; the first valid one is used.
+    # The configured fields are checked in the order they appear in Redmine's
+    # custom field list. A field may hold several addresses separated by
+    # commas, semicolons or whitespace. The first valid address found is used.
     def owner_email
-      field_id = Settings.owner_email_custom_field_id
-      return unless field_id
+      field_ids = Settings.owner_email_custom_field_ids
+      return if field_ids.empty?
 
-      raw = issue.custom_values.detect { |value| value.custom_field_id == field_id }&.value.to_s
-      raw.split(/[\s,;]+/).map(&:strip).find { |candidate| EmailNormalizer.call(candidate) }
+      ordered_ids = IssueCustomField.where(id: field_ids).sorted.pluck(:id)
+      # A field that allows multiple values has several custom values.
+      values = issue.custom_values.group_by(&:custom_field_id)
+      ordered_ids.each do |field_id|
+        address = first_valid_address(values.fetch(field_id, []).map(&:value))
+        return address if address
+      end
+      nil
+    end
+
+    def first_valid_address(raw_values)
+      raw_values.flat_map { |value| value.to_s.split(/[\s,;]+/) }
+                .map(&:strip)
+                .find { |candidate| EmailNormalizer.call(candidate) }
     end
   end
 end

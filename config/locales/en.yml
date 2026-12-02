@@ -34,7 +34,8 @@ en:
   text_csat_deliver_async_info: Only enable this if Redmine has a reliable Active Job queue backend.
   text_csat_auto_submit_info: "Records the rating as soon as the page opens, without the customer pressing Submit. Some email security scanners run JavaScript, so this can record ratings the customer never gave."
   text_csat_zero_means_never: 0 means never.
-  text_csat_assignee_info: Only users with an assignable role in some project are listed. The follow-up is left unassigned if this user cannot be assigned in the follow-up project.
+  text_csat_assignee_info: A user or a group. Only users and groups with an assignable role in some project are listed. The follow-up is left unassigned if the assignee cannot be assigned in the follow-up project.
+  text_csat_group_assignment_disabled: "Groups can only be used when \"Allow issue assignment to groups\" is turned on under Administration → Settings → Issue tracking."
   text_csat_retention_info: "0 keeps survey data forever. Applied by rake redmine_csat:purge."
 
   notice_csat_saved: Thank you, your feedback has been saved.
@@ -44,8 +45,11 @@ en:
 
   field_csat_enabled: Enable CSAT
   field_csat_customer_role: Customer role
-  field_csat_owner_email_field: Fallback owner-email issue field
+  field_csat_owner_email_fields: Fallback owner-email issue fields
+  text_csat_owner_email_fields_info: Used when no customer user is found. The fields are checked in the order of Redmine's custom field list, and the first valid address is used. Hold Ctrl (Cmd on a Mac) to select several.
   field_csat_trigger_statuses: Trigger statuses
+  field_csat_trigger_trackers: Trackers to survey
+  text_csat_trigger_trackers_info: Only issues of these trackers get a survey. Select none to survey every tracker. Hold Ctrl (Cmd on a Mac) to select several or to clear a selection.
   field_csat_cooldown_days: Minimum days between surveys to the same email
   field_csat_minimum_issue_age_hours: Minimum issue age in hours
   field_csat_deliver_async: Send emails in the background

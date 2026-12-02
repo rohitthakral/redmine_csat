@@ -15,6 +15,7 @@ module RedmineCsat
       return no('plugin_disabled') unless Settings.enabled?
       return no('project_module_disabled') unless @issue.project&.module_enabled?(:redmine_csat)
       return no('status_not_configured') unless Settings.trigger_status_ids.include?(@issue.status_id)
+      return no('tracker_not_configured') unless Settings.tracker_surveyed?(@issue.tracker_id)
       return no('mail_deliveries_disabled') unless RedmineCsatMailer.perform_deliveries
       return no('csat_follow_up_issue') if RedmineCsatResponse.exists?(follow_up_issue_id: @issue.id)
       return no('request_already_exists') if existing_request_blocks?

@@ -4,10 +4,13 @@
     hidden_field_tag("settings[#{key}]", '0', id: nil) +
       check_box_tag("settings[#{key}]", '1', csat_settings[key].to_s == '1', id: "settings_#{key}")
   end
-  # Only users who can be assigned issues somewhere are offered as assignees,
-  # which keeps the list short on large installations.
+  # Only users and groups that can be assigned issues somewhere are offered as
+  # assignees, which keeps the list short on large installations.
   assignable_user_ids = Member.joins(:roles).where(roles: { assignable: true }).select(:user_id)
   assignable_users = User.active.where(id: assignable_user_ids).sorted.to_a
+  assignable_groups = Group.givable.active.where(id: assignable_user_ids).sorted.to_a
+  assignee_options = { l(:label_user_plural) => assignable_users.map { |u| [u.name, u.id] } }
+  assignee_options[l(:label_group_plural)] = assignable_groups.map { |g| [g.name, g.id] } if assignable_groups.any?
   active_users = User.active.where(id: Member.select(:user_id)).or(User.active.where(admin: true)).sorted.to_a
 %>
 
@@ -21,6 +24,15 @@
                    options_from_collection_for_select(IssueStatus.sorted, :id, :name,
                                                       Array(csat_settings['trigger_status_ids']).map(&:to_i)),
                    multiple: true, size: 6, id: 'settings_trigger_status_ids' %>
+  </p>
+  <p>
+    <%= label_tag 'settings_trigger_tracker_ids', l(:field_csat_trigger_trackers) %>
+    <%= hidden_field_tag 'settings[trigger_tracker_ids][]', '', id: nil %>
+    <%= select_tag 'settings[trigger_tracker_ids][]',
+                   options_from_collection_for_select(Tracker.sorted, :id, :name,
+                                                      Array(csat_settings['trigger_tracker_ids']).map(&:to_i)),
+                   multiple: true, size: 6, id: 'settings_trigger_tracker_ids' %>
+    <em class="info"><%= l(:text_csat_trigger_trackers_info) %></em>
   </p>
   <p>
     <%= label_tag 'settings_minimum_issue_age_hours', l(:field_csat_minimum_issue_age_hours) %>
@@ -41,10 +53,15 @@
                                       csat_settings['customer_role_id'].to_s) %>
   </p>
   <p>
-    <%= label_tag 'settings_owner_email_custom_field_id', l(:field_csat_owner_email_field) %>
-    <%= select_tag 'settings[owner_email_custom_field_id]',
-                   options_for_select([[l(:label_none), '']] + IssueCustomField.sorted.map { |f| [f.name, f.id] },
-                                      csat_settings['owner_email_custom_field_id'].to_s) %>
+    <%= label_tag 'settings_owner_email_custom_field_ids', l(:field_csat_owner_email_fields) %>
+    <%# Clears the single-field setting used before 0.2.0 once the new list is saved. %>
+    <%= hidden_field_tag 'settings[owner_email_custom_field_id]', '', id: nil %>
+    <%= hidden_field_tag 'settings[owner_email_custom_field_ids][]', '', id: nil %>
+    <%= select_tag 'settings[owner_email_custom_field_ids][]',
+                   options_from_collection_for_select(IssueCustomField.sorted, :id, :name,
+                                                      RedmineCsat::Settings.owner_email_custom_field_ids),
+                   multiple: true, size: 6, id: 'settings_owner_email_custom_field_ids' %>
+    <em class="info"><%= l(:text_csat_owner_email_fields_info) %></em>
   </p>
   <p>
     <%= label_tag 'settings_cooldown_days', l(:field_csat_cooldown_days) %>
@@ -172,9 +189,12 @@
   <p>
     <%= label_tag 'settings_follow_up_assignee_id', l(:field_csat_follow_up_assignee) %>
     <%= select_tag 'settings[follow_up_assignee_id]',
-                   options_for_select([[l(:label_none), '']] + assignable_users.map { |u| [u.name, u.id] },
-                                      csat_settings['follow_up_assignee_id'].to_s) %>
+                   options_for_select([[l(:label_none), '']], csat_settings['follow_up_assignee_id'].to_s) +
+                     grouped_options_for_select(assignee_options, csat_settings['follow_up_assignee_id'].to_s) %>
     <em class="info"><%= l(:text_csat_assignee_info) %></em>
+    <% if assignable_groups.any? && !Setting.issue_group_assignment? %>
+      <em class="info"><strong><%= l(:text_csat_group_assignment_disabled) %></strong></em>
+    <% end %>
   </p>
   <p>
     <%= label_tag 'settings_follow_up_author_id', l(:field_csat_follow_up_author) %>

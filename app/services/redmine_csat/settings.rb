@@ -11,8 +11,9 @@ module RedmineCsat
     DEFAULTS = {
       'enabled' => '1',
       'customer_role_id' => '',
-      'owner_email_custom_field_id' => '',
+      'owner_email_custom_field_ids' => [],
       'trigger_status_ids' => [],
+      'trigger_tracker_ids' => [],
       'cooldown_days' => '14',
       'minimum_issue_age_hours' => '0',
       'link_validity_days' => '60',
@@ -70,8 +71,21 @@ module RedmineCsat
 
       def enabled? = truthy?(data['enabled'])
       def role_id = int(data['customer_role_id'])
-      def owner_email_custom_field_id = int(data['owner_email_custom_field_id'])
+      # Issue custom fields that may hold the customer's address. Before 0.2.0
+      # only one field could be chosen (`owner_email_custom_field_id`); that
+      # saved value is still used until the settings are saved again.
+      def owner_email_custom_field_ids
+        ids = Array(data['owner_email_custom_field_ids']).filter_map { |v| int(v) }.uniq
+        legacy = int(data['owner_email_custom_field_id'])
+        ids.empty? && legacy ? [legacy] : ids
+      end
       def trigger_status_ids = Array(data['trigger_status_ids']).filter_map { |v| int(v) }.uniq
+      # Empty means every tracker.
+      def trigger_tracker_ids = Array(data['trigger_tracker_ids']).filter_map { |v| int(v) }.uniq
+
+      def tracker_surveyed?(tracker_id)
+        trigger_tracker_ids.empty? || trigger_tracker_ids.include?(tracker_id)
+      end
       def cooldown_days = non_negative(data['cooldown_days'])
       def minimum_issue_age_hours = non_negative(data['minimum_issue_age_hours'])
       def link_validity_days = non_negative(data['link_validity_days'])
