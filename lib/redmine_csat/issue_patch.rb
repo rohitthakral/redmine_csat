@@ -34,7 +34,10 @@ module RedmineCsat
 
       journal = current_journal if current_journal&.persisted?
       journal ||= journals.reorder(id: :desc).first
-      RedmineCsat::SurveyDispatcher.new(self, journal: journal).call
+      result = RedmineCsat::SurveyDispatcher.new(self, journal: journal).call
+      if result.is_a?(RedmineCsat::Eligibility::Result)
+        Rails.logger.info("[redmine_csat] issue ##{id}: survey not sent (#{result.reason})")
+      end
     rescue StandardError => e
       Rails.logger.error("[redmine_csat] issue ##{id}: #{e.class}: #{e.message}")
     end

@@ -172,6 +172,7 @@ Go to **Administration → Plugins → Redmine CSAT → Configure**.
 | Trigger statuses | none | Statuses that send a survey when an issue moves into them. Usually *Closed* and/or *Resolved*. **No survey is sent until at least one is selected.** |
 | Trackers to survey | none (every tracker) | Only issues of the selected trackers get a survey, for example *Support* but not *Bug* or *Feature*. Leave all unselected to survey every tracker. |
 | Minimum issue age in hours | 0 | Skip issues created less than this many hours ago (for example quick spam or duplicates). |
+| Minimum time logged in hours | 0 | Only survey issues with at least this many hours of spent time logged on them (whole or decimal, for example `1` or `0.5`). Time logged on subtasks does not count. 0 turns the check off. |
 | Send emails in the background | off | Uses `deliver_later`. Only enable this if Redmine has a reliable Active Job backend (Sidekiq, GoodJob and so on). Redmine's default in-process queue loses jobs on restart. |
 
 **Recipients**
@@ -423,6 +424,7 @@ with `[redmine_csat]`. Then check that:
   selected);
 - the issue really changed into the trigger status (editing an issue that is
   already closed does not count);
+- the issue has at least the *Minimum time logged in hours* logged on it;
 - the issue has not been surveyed before;
 - a customer can be found (customer role or owner-email fields);
 - the address is not in its cooldown period;

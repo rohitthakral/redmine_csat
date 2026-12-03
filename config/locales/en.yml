@@ -52,6 +52,8 @@ en:
   text_csat_trigger_trackers_info: Only issues of these trackers get a survey. Select none to survey every tracker. Hold Ctrl (Cmd on a Mac) to select several or to clear a selection.
   field_csat_cooldown_days: Minimum days between surveys to the same email
   field_csat_minimum_issue_age_hours: Minimum issue age in hours
+  field_csat_minimum_time_logged_hours: Minimum time logged in hours
+  text_csat_minimum_time_logged_hours_info: Only issues with at least this much time logged get a survey. Whole or decimal hours, for example 1 or 0.5. Use 0 to send surveys whatever the time logged.
   field_csat_deliver_async: Send emails in the background
   field_csat_rating_prompt: Rating prompt
   field_csat_labels: "Rating labels (Great, OK, Poor)"

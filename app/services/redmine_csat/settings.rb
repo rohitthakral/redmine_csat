@@ -16,6 +16,7 @@ module RedmineCsat
       'trigger_tracker_ids' => [],
       'cooldown_days' => '14',
       'minimum_issue_age_hours' => '0',
+      'minimum_time_logged_hours' => '0',
       'link_validity_days' => '60',
       'response_edit_window_hours' => '24',
       'auto_submit_vote' => '0',
@@ -88,6 +89,9 @@ module RedmineCsat
       end
       def cooldown_days = non_negative(data['cooldown_days'])
       def minimum_issue_age_hours = non_negative(data['minimum_issue_age_hours'])
+      # Hours that must be logged on the issue before it gets a survey. Accepts
+      # whole or decimal numbers ("1", "0.5", "1,5"); 0 means no requirement.
+      def minimum_time_logged_hours = non_negative_float(data['minimum_time_logged_hours'])
       def link_validity_days = non_negative(data['link_validity_days'])
       def response_edit_window_hours = non_negative(data['response_edit_window_hours'])
       def auto_submit_vote? = truthy?(data['auto_submit_vote'])
@@ -137,6 +141,11 @@ module RedmineCsat
       def truthy?(value) = %w[1 true yes on].include?(value.to_s.downcase)
       def int(value) = value.to_i.positive? ? value.to_i : nil
       def non_negative(value) = [value.to_i, 0].max
+
+      def non_negative_float(value)
+        number = Float(value.to_s.strip.tr(',', '.'), exception: false)
+        number&.finite? && number.positive? ? number : 0.0
+      end
 
       def custom_template(value)
         value = value.to_s.strip
