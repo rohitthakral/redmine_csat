@@ -39,6 +39,12 @@
     <%= number_field_tag 'settings[minimum_issue_age_hours]', csat_settings['minimum_issue_age_hours'], min: 0 %>
   </p>
   <p>
+    <%= label_tag 'settings_minimum_time_logged_hours', l(:field_csat_minimum_time_logged_hours) %>
+    <%= number_field_tag 'settings[minimum_time_logged_hours]', csat_settings['minimum_time_logged_hours'],
+                         min: 0, step: 'any', id: 'settings_minimum_time_logged_hours' %>
+    <em class="info"><%= l(:text_csat_minimum_time_logged_hours_info) %></em>
+  </p>
+  <p>
     <%= label_tag 'settings_deliver_async', l(:field_csat_deliver_async) %><%= checkbox.call('deliver_async') %>
     <em class="info"><%= l(:text_csat_deliver_async_info) %></em>
   </p>

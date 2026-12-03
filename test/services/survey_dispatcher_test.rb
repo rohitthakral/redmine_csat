@@ -143,9 +143,57 @@ class RedmineCsatSurveyDispatcherTest < ActiveSupport::TestCase
     assert RedmineCsatRequest.exists?(issue_id: 1)
   end
 
+  test 'no survey is sent until the minimum time is logged' do
+    TimeEntry.where(issue_id: 1).delete_all
+    configure_csat('minimum_time_logged_hours' => '1.5')
+    issue = Issue.find(1)
+    issue.status_id = 5
+    assert_equal 'insufficient_time_logged', RedmineCsat::SurveyDispatcher.new(issue).call.reason
+
+    log_time(issue, 1.0)
+    assert_equal 'insufficient_time_logged', RedmineCsat::SurveyDispatcher.new(issue).call.reason
+
+    log_time(issue, 0.5)
+    assert_kind_of RedmineCsatRequest, RedmineCsat::SurveyDispatcher.new(issue).call
+  end
+
+  test 'closing an issue with no time logged sends nothing when time is required' do
+    TimeEntry.where(issue_id: 1).delete_all
+    configure_csat('minimum_time_logged_hours' => '0.25')
+    close_issue(Issue.find(1))
+    refute RedmineCsatRequest.exists?(issue_id: 1)
+    assert_empty ActionMailer::Base.deliveries
+  end
+
+  test 'a minimum of 0 sends surveys whatever the time logged' do
+    TimeEntry.where(issue_id: 1).delete_all
+    configure_csat('minimum_time_logged_hours' => '0')
+    close_issue(Issue.find(1))
+    assert RedmineCsatRequest.exists?(issue_id: 1)
+  end
+
+  test 'minimum time logged accepts whole and decimal values' do
+    {
+      '2' => 2.0, '0.5' => 0.5, '1,75' => 1.75, ' 3 ' => 3.0,
+      '' => 0.0, 'abc' => 0.0, '-1' => 0.0, nil => 0.0
+    }.each do |input, expected|
+      configure_csat('minimum_time_logged_hours' => input)
+      assert_equal expected, RedmineCsat::Settings.minimum_time_logged_hours, "input #{input.inspect}"
+    end
+  end
+
   test 'nothing is sent when the project module is disabled' do
     Project.find(1).disable_module!(:redmine_csat)
     close_issue(Issue.find(1))
     refute RedmineCsatRequest.exists?(issue_id: 1)
+  end
+
+  private
+
+  def log_time(issue, hours)
+    TimeEntry.new(
+      project: issue.project, issue: issue, user: User.find(2), author: User.find(2),
+      activity: TimeEntryActivity.first, hours: hours, spent_on: Date.current
+    ).save!(validate: false)
   end
 end

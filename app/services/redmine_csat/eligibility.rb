@@ -20,6 +20,7 @@ module RedmineCsat
       return no('csat_follow_up_issue') if RedmineCsatResponse.exists?(follow_up_issue_id: @issue.id)
       return no('request_already_exists') if existing_request_blocks?
       return no('issue_too_young') if too_young?
+      return no('insufficient_time_logged') if insufficient_time_logged?
 
       customer = CustomerResolver.new(@issue).call
       return no('customer_not_found') unless customer
@@ -43,6 +44,20 @@ module RedmineCsat
     def too_young?
       hours = Settings.minimum_issue_age_hours
       hours.positive? && @issue.created_on > hours.hours.ago
+    end
+
+    # Compared with a small tolerance because hours are stored as floats.
+    def insufficient_time_logged?
+      required = Settings.minimum_time_logged_hours
+      return false unless required.positive?
+
+      logged = TimeEntry.where(issue_id: @issue.id).sum(:hours).to_f
+      return false if logged + 0.0001 >= required
+
+      Rails.logger.info(
+        "[redmine_csat] issue ##{@issue.id}: survey skipped, #{logged.round(2)}h logged, #{required}h required"
+      )
+      true
     end
 
     def cooldown_active?(email)
