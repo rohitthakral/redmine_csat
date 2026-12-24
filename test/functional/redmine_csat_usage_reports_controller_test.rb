@@ -12,16 +12,21 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     Role.find(1).add_permission!(:view_csat_usage_report)
     @request.session[:user_id] = 2 # Manager in project 1
 
-    create_csat_response(create_csat_request(raw_token: 'a'), comment: '=1+1 Lovely')
+    create_csat_response(create_csat_request(raw_token: 'a'), comment: 'Lovely')
     create_csat_request(issue: Issue.find(2), raw_token: 'b')
   end
 
-  test 'a project manager sees figures and survey emails' do
+  def assert_surveys_sent(count)
+    assert_equal count.to_s, css_select('.csat-tile strong').first.text
+  end
+
+  test 'a project manager sees the figures and nothing after the ratings' do
     get :index
 
     assert_response :success
     assert_select '#csat-usage-projects tbody tr', 1
-    assert_select '#csat-usage-surveys tbody tr', 2
+    assert_surveys_sent 2
+    assert_equal 'Customer ratings', css_select('#content h3').last.text
     assert_select '.csat-tile', text: /50\.0%\s*Response rate/
   end
 
@@ -54,7 +59,7 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
 
     get :index
     assert_select '#csat-usage-projects tbody tr', 1
-    assert_select '#csat-usage-surveys tbody tr', 2
+    assert_surveys_sent 2
 
     get :index, params: { project: Project.find(3).identifier }
     assert_response 404
@@ -75,16 +80,7 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     Issue.find(2).update_columns(is_private: true, author_id: 1, assigned_to_id: nil)
     Role.find(1).update!(issues_visibility: 'own')
     get :index
-    assert_select '#csat-usage-surveys tbody tr', 1
-  end
-
-  test 'filters the survey emails by state and rating' do
-    { 'submitted' => 1, 'great' => 1, 'commented' => 1, 'awaiting' => 1 }.each do |filter, count|
-      get :index, params: { show: filter }
-      assert_select '#csat-usage-surveys tbody tr', count, filter
-    end
-    get :index, params: { show: 'poor' }
-    assert_select '#csat-usage-surveys', 0
+    assert_surveys_sent 1
   end
 
   test 'the project table counts each rating and the surveys waiting for a reply' do
@@ -99,8 +95,7 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     { '5' => 1, 'closed' => 1, 'open' => 1, '' => 2, 'bogus' => 2 }.each do |status, count|
       get :index, params: { issue_status: status }
       assert_response :success
-      assert_select '#csat-usage-surveys tbody tr', count, status
-      assert_equal count.to_s, css_select('.csat-tile strong').first.text
+      assert_surveys_sent count
     end
   end
 
@@ -118,18 +113,9 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
   test 'the period defaults to 90 days and an empty date removes the limit' do
     RedmineCsatRequest.find_by(issue_id: 2).update_columns(sent_at: 200.days.ago)
     get :index
-    assert_select '#csat-usage-surveys tbody tr', 1
+    assert_surveys_sent 1
     get :index, params: { from: '', to: '' }
-    assert_select '#csat-usage-surveys tbody tr', 2
-  end
-
-  test 'exports CSV without letting comments run as formulas' do
-    get :index, params: { format: 'csv' }
-
-    assert_response :success
-    assert_match %r{\Atext/csv}, response.media_type
-    assert_includes response.body, "'=1+1 Lovely"
-    assert_equal 3, response.body.lines.size
+    assert_surveys_sent 2
   end
 
   test 'works with no surveys and incomplete settings' do

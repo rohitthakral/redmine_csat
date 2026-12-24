@@ -399,18 +399,15 @@ active projects do not have the module.
 - **Projects:** total surveys, Great, OK, Poor, waiting for reply and expired
   counts per project, with a total row. Those needing attention come first.
   *Coverage* is the share of finished issues due a survey that got one.
-- **Finished issues without a survey:** why, with links to the issues.
-- **Survey emails:** each email with its recipient, status, rating, comment and
-  follow-up. The filter and the **CSV** export use the same list.
 
 **Filters:** project, date sent, ticket status and rating. Project, date and
 ticket status (the ticket's current status) apply to the whole report. Rating
-picks the survey emails listed, and the projects that have any; the counts
-still include every rating. The period defaults to the last 90 days.
+keeps the projects that have such a survey; the counts still include every
+rating. The period defaults to the last 90 days.
 
-Skipped surveys are not recorded when they happen. The report works out the
-reasons from the current settings, so they can be wrong for issues finished
-before a settings change. At most the latest 500 issues without a survey are
+Skipped surveys are not recorded when they happen. The report works out
+which ones were missed from the current settings, so it can be wrong for issues
+finished before a settings change. At most the latest 500 issues without a survey are
 checked. An issue counts as finished when it *changes* into a trigger status,
 and issues finished before the first survey on this Redmine are not counted.
 

@@ -12,7 +12,7 @@ module RedmineCsat
     # the most recent ones are examined.
     DIAGNOSIS_LIMIT = 500
 
-    FILTERS = %w[great okay poor awaiting submitted commented expired unconfirmed].freeze
+    FILTERS = %w[great okay poor awaiting expired].freeze
 
     attr_reader :projects
 
@@ -47,22 +47,7 @@ module RedmineCsat
 
     # The projects that have a survey matching the filter.
     def projects_matching(filter)
-      return by_project unless filter
-
-      ids = Issue.where(id: survey_requests(filter).reorder(nil).select(:issue_id)).distinct.pluck(:project_id)
-      by_project.select { |project, _| ids.include?(project.id) }
-    end
-
-    # { first day of month => summary }, newest first.
-    def by_month
-      surveys.group_by { |survey| @user.time_to_date(survey.sent_at).beginning_of_month }
-             .sort.reverse.to_h.transform_values { |group| UsageSummary.new(group) }
-    end
-
-    # { reason => issues }, the most frequent first.
-    def skipped_by_reason
-      skipped.group_by(&:last).transform_values { |pairs| pairs.map(&:first) }
-             .sort_by { |reason, issues| [SkipDiagnosis.problem?(reason) ? 0 : 1, -issues.size] }.to_h
+      filter ? by_project.select { |_, summary| summary.count_for(filter).positive? } : by_project
     end
 
     # Finished issues without a survey that were not examined.
@@ -77,23 +62,6 @@ module RedmineCsat
     def poor_without_follow_up
       RedmineCsatResponse.where(request_id: requests.delivered.select(:id), rating: RedmineCsatResponse::POOR,
                                 follow_up_issue_id: nil).count
-    end
-
-    # The survey emails themselves, newest first.
-    def survey_requests(filter = nil)
-      scope = requests.left_joins(:csat_response)
-      scope =
-        case filter
-        when 'submitted' then scope.where.not(redmine_csat_responses: { id: nil })
-        when *RedmineCsatResponse::RATINGS.keys
-          scope.where(redmine_csat_responses: { rating: RedmineCsatResponse::RATINGS[filter] })
-        when 'commented' then scope.where.not(redmine_csat_responses: { comment: nil })
-        when 'awaiting' then unanswered(scope).where('redmine_csat_requests.sent_at >= ?', expiry_cutoff)
-        when 'expired' then unanswered(scope).where('redmine_csat_requests.sent_at < ?', expiry_cutoff)
-        when 'unconfirmed' then scope.stale_pending
-        else scope
-        end
-      scope.order(sent_at: :desc, id: :desc)
     end
 
     # Plugin settings that stop surveys, or make the ratings unreliable.
@@ -128,15 +96,6 @@ module RedmineCsat
 
     def requests
       in_period(RedmineCsatRequest.where(issue_id: visible_issue_ids), 'redmine_csat_requests.sent_at')
-    end
-
-    def unanswered(scope)
-      scope.delivered.where(redmine_csat_responses: { id: nil })
-    end
-
-    def expiry_cutoff
-      days = Settings.link_validity_days
-      days.positive? ? days.days.ago : Time.utc(1970)
     end
 
     def surveys
