@@ -23,6 +23,11 @@ module RedmineCsatUsageReportsHelper
     content_tag(:span, l("label_csat_usage_#{status}"), class: "csat-status csat-#{status.to_s.dasherize}")
   end
 
+  def csat_issue_status_options(selected)
+    options = [[l(:label_all), ''], [l(:label_open_issues), 'open'], [l(:label_closed_issues), 'closed']]
+    options_for_select(options + IssueStatus.sorted.map { |status| [status.name, status.id.to_s] }, selected)
+  end
+
   def csat_usage_filter_options(selected)
     options = RedmineCsat::UsageReport::FILTERS.map do |filter|
       label = RedmineCsatResponse::RATINGS.key?(filter) ? csat_rating_label(filter) : l("label_csat_state_#{filter}")

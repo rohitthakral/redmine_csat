@@ -14,7 +14,8 @@ class RedmineCsatUsageReportsController < ApplicationController
   helper :redmine_csat_usage_reports
 
   def index
-    @report = RedmineCsat::UsageReport.new(@selected_project ? [@selected_project] : @projects, from: @from, to: @to)
+    @report = RedmineCsat::UsageReport.new(@selected_project ? [@selected_project] : @projects,
+                                            from: @from, to: @to, issue_status: @issue_status)
     surveys = @report.survey_requests(@show)
                      .preload(:issue, :customer_user, csat_response: :follow_up_issue)
 
@@ -42,7 +43,12 @@ class RedmineCsatUsageReportsController < ApplicationController
     # An empty date is a choice (no limit); a missing one gets the default.
     @from = params.key?(:from) ? parse_date(params[:from]) : User.current.today - DEFAULT_PERIOD_DAYS
     @to = parse_date(params[:to])
+    @issue_status = params[:issue_status] if issue_status_filter?(params[:issue_status])
     @show = params[:show] if RedmineCsat::UsageReport::FILTERS.include?(params[:show])
+  end
+
+  def issue_status_filter?(value)
+    %w[open closed].include?(value) || IssueStatus.exists?(id: value.to_s)
   end
 
   def projects_without_module

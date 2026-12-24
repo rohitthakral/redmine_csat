@@ -5,6 +5,7 @@ en:
 
   permission_view_csat_usage_report: View CSAT usage report
 
+  label_csat_report: CSAT report
   label_csat_usage_report: CSAT usage report
   label_csat_usage_question: Is CSAT being used properly?
   label_csat_usage_working: Working
@@ -14,11 +15,13 @@ en:
   label_csat_usage_nothing_due: No surveys due
   label_csat_state_submitted: Submitted
   label_csat_state_commented: With a comment
-  label_csat_state_awaiting: Awaiting an answer
+  label_csat_state_awaiting: Waiting for reply
   label_csat_state_expired: Expired without an answer
   label_csat_state_unconfirmed: Delivery not confirmed
   label_csat_state_sending: Sending
   label_csat_average_rating: Average rating
+  label_csat_total_surveys: Total surveys
+  label_csat_ticket_status: Ticket status
   label_csat_ratings: Customer ratings
   label_csat_survey_emails: Survey emails
   label_csat_finished_issues: Finished issues
@@ -36,7 +39,7 @@ en:
   text_csat_usage_missing_surveys: Some finished issues that should have had a survey did not get one.
   text_csat_usage_not_sending: Surveys are not going out.
   text_csat_usage_nothing_due: No survey was due in this period, so there is nothing to judge yet.
-  text_csat_usage_period: "Survey figures cover surveys sent between these dates. Finished issues are those that moved into a trigger status between these dates. Leave a date empty for no limit."
+  text_csat_usage_period: "Survey figures cover surveys sent between these dates. Finished issues are those that moved into a trigger status between these dates. Leave a date empty for no limit. Ticket status is the current one. Rating picks the survey emails listed and the projects that have any; the counts still include every rating."
   text_csat_usage_statuses: "Coverage is the share of finished issues due a survey that got one. A project shows \"Surveys missing\" when coverage is under %{coverage}%, and \"Few answers\" when under %{response}% of at least %{minimum} surveys were answered. Unanswered surveys from the last 3 days are not counted for this."
   text_csat_setup_disabled: The CSAT plugin is turned off in its settings.
   text_csat_setup_no_trigger_status: No trigger status is selected in the CSAT settings, so no survey can be sent.

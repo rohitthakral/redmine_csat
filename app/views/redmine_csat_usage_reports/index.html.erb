@@ -11,6 +11,7 @@
     .csat-not-sending { color: #9c1c1c; background: #fdeaea; }
     .csat-nothing-due { color: #555; background: #f3f3f3; }
     table.list td.csat-text { text-align: left; white-space: normal; }
+    tr.csat-total td { font-weight: bold; border-top: 2px solid #ccc; }
     table.csat-ratings td { padding: 2px 8px 2px 0; }
   </style>
 <% end %>
@@ -28,7 +29,9 @@
       <%= date_field_tag :from, @from, size: 10 %><%= calendar_for('from') %>
       <%= label_tag :to, l(:label_date_to) %>
       <%= date_field_tag :to, @to, size: 10 %><%= calendar_for('to') %>
-      <%= label_tag :show, l(:label_csat_survey_emails) %>
+      <%= label_tag :issue_status, l(:label_csat_ticket_status) %>
+      <%= select_tag :issue_status, csat_issue_status_options(@issue_status) %>
+      <%= label_tag :show, l(:field_csat_rating) %>
       <%= select_tag :show, csat_usage_filter_options(@show) %>
       <%= submit_tag l(:button_apply), name: nil %>
     </p>
@@ -63,6 +66,54 @@
   <% end %>
 </div>
 
+<h3><%= l(:label_project_plural) %></h3>
+<% project_summaries = @report.projects_matching(@show) %>
+<% if project_summaries.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+<% project_rows = project_summaries.map { |project, summary| [link_to_project(project), summary] } %>
+<% if project_rows.many? %>
+  <% project_rows << [l(:label_total), RedmineCsat::UsageSummary.combine(project_summaries.values)] %>
+<% end %>
+<div class="autoscroll">
+  <table class="list" id="csat-usage-projects">
+    <thead>
+      <tr>
+        <th><%= l(:label_project) %></th>
+        <th><%= l(:label_csat_total_surveys) %></th>
+        <% RedmineCsatResponse::RATINGS.keys.reverse_each do |name| %><th><%= csat_rating_label(name) %></th><% end %>
+        <th><%= l(:label_csat_state_awaiting) %></th>
+        <th><%= l(:label_csat_state_expired) %></th>
+        <th><%= l(:label_csat_response_rate) %></th>
+        <th><%= l(:label_csat_score) %></th>
+        <th><%= l(:label_csat_missed_issues) %></th>
+        <th><%= l(:label_csat_coverage) %></th>
+        <th><%= l(:field_status) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% project_rows.each_with_index do |(name, summary), index| %>
+        <tr class="<%= 'csat-total' if index == project_summaries.size %>">
+          <td class="name"><%= name %></td>
+          <td><%= summary.sent %></td>
+          <% RedmineCsatResponse::RATINGS.values.reverse_each do |rating| %><td><%= summary.rating_count(rating) %></td><% end %>
+          <td><%= summary.awaiting %></td>
+          <td><%= summary.expired %></td>
+          <td><%= csat_percent(summary.response_rate) %></td>
+          <td><%= csat_percent(summary.csat) %></td>
+          <td><%= summary.missed %></td>
+          <td><%= csat_percent(summary.coverage) %></td>
+          <td><%= csat_usage_status_tag(summary.status) unless index == project_summaries.size %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<% end %>
+<p><em class="info"><%= l(:text_csat_usage_statuses, coverage: RedmineCsat::UsageSummary::COVERAGE_TARGET,
+                                                     response: RedmineCsat::UsageSummary::RESPONSE_TARGET,
+                                                     minimum: RedmineCsat::UsageSummary::MINIMUM_SURVEYS) %></em></p>
+
 <% if overall.submitted.positive? %>
   <h3><%= l(:label_csat_ratings) %></h3>
   <table class="csat-ratings">
@@ -76,43 +127,6 @@
   </table>
   <p><em class="info"><%= l(:text_csat_score_definition) %></em></p>
 <% end %>
-
-<h3><%= l(:label_project_plural) %></h3>
-<div class="autoscroll">
-  <table class="list" id="csat-usage-projects">
-    <thead>
-      <tr>
-        <th><%= l(:label_project) %></th>
-        <th><%= l(:field_status) %></th>
-        <th><%= l(:label_csat_finished_issues) %></th>
-        <th><%= l(:label_csat_missed_issues) %></th>
-        <th><%= l(:label_csat_coverage) %></th>
-        <th><%= l(:label_csat_sent) %></th>
-        <th><%= l(:label_csat_state_submitted) %></th>
-        <th><%= l(:label_csat_response_rate) %></th>
-        <th><%= l(:label_csat_score) %></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @report.by_project.each do |project, summary| %>
-        <tr>
-          <td class="name"><%= link_to_project(project) %></td>
-          <td><%= csat_usage_status_tag(summary.status) %></td>
-          <td><%= summary.finished %></td>
-          <td><%= summary.missed %></td>
-          <td><%= csat_percent(summary.coverage) %></td>
-          <td><%= summary.sent %></td>
-          <td><%= summary.submitted %></td>
-          <td><%= csat_percent(summary.response_rate) %></td>
-          <td><%= csat_percent(summary.csat) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
-<p><em class="info"><%= l(:text_csat_usage_statuses, coverage: RedmineCsat::UsageSummary::COVERAGE_TARGET,
-                                                     response: RedmineCsat::UsageSummary::RESPONSE_TARGET,
-                                                     minimum: RedmineCsat::UsageSummary::MINIMUM_SURVEYS) %></em></p>
 
 <% if @report.skipped_by_reason.any? %>
   <h3><%= l(:label_csat_without_survey) %></h3>
