@@ -11,7 +11,6 @@
     .csat-not-sending { color: #9c1c1c; background: #fdeaea; }
     .csat-nothing-due { color: #555; background: #f3f3f3; }
     tr.csat-total td { font-weight: bold; border-top: 2px solid #ccc; }
-    table.csat-ratings td { padding: 2px 8px 2px 0; }
   </style>
 <% end %>
 
@@ -112,17 +111,3 @@
 <p><em class="info"><%= l(:text_csat_usage_statuses, coverage: RedmineCsat::UsageSummary::COVERAGE_TARGET,
                                                      response: RedmineCsat::UsageSummary::RESPONSE_TARGET,
                                                      minimum: RedmineCsat::UsageSummary::MINIMUM_SURVEYS) %></em></p>
-
-<% if overall.submitted.positive? %>
-  <h3><%= l(:label_csat_ratings) %></h3>
-  <table class="csat-ratings">
-    <% RedmineCsatResponse::RATINGS.to_a.reverse_each do |name, rating| %>
-      <% count = overall.rating_count(rating) %>
-      <tr>
-        <td><%= csat_rating_label(name) %></td>
-        <td><%= progress_bar((100.0 * count / overall.submitted).round, legend: count.to_s) %></td>
-      </tr>
-    <% end %>
-  </table>
-  <p><em class="info"><%= l(:text_csat_score_definition) %></em></p>
-<% end %>

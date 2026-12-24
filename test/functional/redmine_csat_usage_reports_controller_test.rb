@@ -20,13 +20,13 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     assert_equal count.to_s, css_select('.csat-tile strong').first.text
   end
 
-  test 'a project manager sees the figures and nothing after the ratings' do
+  test 'a project manager sees the figures and the page ends at the project table' do
     get :index
 
     assert_response :success
     assert_select '#csat-usage-projects tbody tr', 1
     assert_surveys_sent 2
-    assert_equal 'Customer ratings', css_select('#content h3').last.text
+    assert_equal 'Projects', css_select('#content h3').last.text
     assert_select '.csat-tile', text: /50\.0%\s*Response rate/
   end
 

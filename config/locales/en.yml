@@ -20,7 +20,6 @@ en:
   label_csat_average_rating: Average rating
   label_csat_total_surveys: Total surveys
   label_csat_ticket_status: Ticket status
-  label_csat_ratings: Customer ratings
   label_csat_missed_issues: Missed surveys
   label_csat_coverage: Coverage
   label_csat_open_settings: Open the CSAT settings
