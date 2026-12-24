@@ -43,6 +43,15 @@ module RedmineCsat
     def expired = surveys.count { |survey| survey.rating.nil? && expired?(survey) }
     def awaiting = sent - submitted - expired
 
+    # Surveys matching one of UsageReport::FILTERS.
+    def count_for(filter)
+      case filter
+      when 'awaiting' then awaiting
+      when 'expired' then expired
+      else rating_count(RedmineCsatResponse::RATINGS.fetch(filter))
+      end
+    end
+
     # From 1 (Poor) to 3 (Great).
     def average_rating
       (answered.sum(&:rating).to_f / submitted).round(2) if submitted.positive?

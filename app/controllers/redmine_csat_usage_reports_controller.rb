@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# Cross-project report for project managers and administrators (HTML and CSV):
-# which survey emails were sent, what customers answered, and whether CSAT is
-# being used properly.
+# Cross-project report for project managers and administrators: how many
+# surveys were sent, what customers answered, and whether CSAT is being used
+# properly.
 class RedmineCsatUsageReportsController < ApplicationController
   DEFAULT_PERIOD_DAYS = 90
 
@@ -16,20 +16,7 @@ class RedmineCsatUsageReportsController < ApplicationController
   def index
     @report = RedmineCsat::UsageReport.new(@selected_project ? [@selected_project] : @projects,
                                             from: @from, to: @to, issue_status: @issue_status)
-    surveys = @report.survey_requests(@show)
-                     .preload(:issue, :customer_user, csat_response: :follow_up_issue)
-
-    respond_to do |format|
-      format.html do
-        @survey_count = surveys.count
-        @survey_pages = Paginator.new(@survey_count, per_page_option, params['page'])
-        @surveys = surveys.limit(@survey_pages.per_page).offset(@survey_pages.offset).to_a
-        @projects_without_module = projects_without_module
-      end
-      format.csv do
-        send_data(surveys_to_csv(surveys), type: 'text/csv; header=present', filename: 'csat-surveys.csv')
-      end
-    end
+    @projects_without_module = projects_without_module
   end
 
   private
@@ -61,27 +48,5 @@ class RedmineCsatUsageReportsController < ApplicationController
     Date.iso8601(value.to_s) if value.present?
   rescue ArgumentError
     nil
-  end
-
-  def surveys_to_csv(surveys)
-    helper = view_context
-    Redmine::Export::CSV.generate(encoding: params[:encoding]) do |csv|
-      csv << [l(:field_project), l(:field_issue), l(:field_subject), l(:field_csat_customer), l(:field_mail),
-              l(:field_csat_sent_on), l(:field_status), l(:field_csat_rating), l(:field_comments),
-              l(:field_csat_responded_on), l(:field_csat_follow_up_issue)]
-      surveys.each do |survey|
-        response = survey.csat_response
-        csv << [survey.issue.project.name, survey.issue_id, survey.issue.subject, survey.customer_user&.name,
-                survey.recipient_email, format_time(survey.sent_at), helper.csat_survey_state_label(survey),
-                (helper.csat_rating_label(response.rating_name) if response), response&.comment,
-                (format_time(response.responded_at) if response), response&.follow_up_issue_id]
-               .map { |value| csv_safe(value) }
-      end
-    end
-  end
-
-  # Customers write some of this text, so stop spreadsheets reading it as a formula.
-  def csv_safe(value)
-    value.is_a?(String) && value.match?(/\A[=+\-@\t\r]/) ? "'#{value}" : value
   end
 end

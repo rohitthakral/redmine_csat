@@ -20,7 +20,7 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
   end
 
   def reasons
-    report.skipped_by_reason.transform_values { |issues| issues.map(&:id) }
+    report.overall.skipped
   end
 
   # Finishes an issue without the plugin reacting, as if CSAT were off.
@@ -41,7 +41,7 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
   test 'a finished issue whose survey was never sent is a problem' do
     close_silently(Issue.find(1))
 
-    assert_equal({ 'not_sent' => [1] }, reasons)
+    assert_equal({ 'not_sent' => 1 }, reasons)
     assert_equal :not_sending, report.status
   end
 
@@ -49,7 +49,7 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
     configure_csat('customer_role_id' => '3')
     close_issue(Issue.find(1))
 
-    assert_equal({ 'customer_not_found' => [1] }, reasons)
+    assert_equal({ 'customer_not_found' => 1 }, reasons)
     assert_equal 1, report.overall.missed
   end
 
@@ -59,7 +59,7 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
       'issue_too_young' => { 'minimum_issue_age_hours' => '100000' } }.each do |reason, settings|
       configure_csat(settings)
       close_issue(Issue.find(1))
-      assert_equal({ reason => [1] }, reasons)
+      assert_equal({ reason => 1 }, reasons)
       assert_equal 0, report.overall.missed
       assert_equal :nothing_due, report.status
       Issue.find(1).update_columns(status_id: 1)
@@ -82,7 +82,7 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
     create_csat_request(issue: Issue.find(3), sent_at: 2.days.ago)
     close_issue(Issue.find(1))
 
-    assert_equal({ 'cooldown_active' => [1] }, reasons)
+    assert_equal({ 'cooldown_active' => 1 }, reasons)
   end
 
   test 'an unconfirmed email is a problem and not a sent survey' do
@@ -112,9 +112,8 @@ class RedmineCsatUsageReportTest < ActiveSupport::TestCase
     assert_equal [3, 1, 1, 1], [overall.sent, overall.submitted, overall.awaiting, overall.expired]
     assert_equal 1.0, overall.average_rating
     assert_equal 1, report.poor_without_follow_up
-    assert_equal [2], report.survey_requests('expired').map(&:issue_id)
-    assert_equal [3], report.survey_requests('awaiting').map(&:issue_id)
-    assert_equal 2, report.by_month.size
+    %w[poor awaiting expired].each { |filter| assert_equal 1, report.projects_matching(filter).size, filter }
+    assert_empty report.projects_matching('great')
   end
 
   test 'few answers are only judged on enough settled surveys' do

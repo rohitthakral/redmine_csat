@@ -9,16 +9,6 @@ module RedmineCsatUsageReportsHelper
     RedmineCsat::Settings.labels[rating_name.to_sym]
   end
 
-  def csat_survey_state_label(survey)
-    state = if survey.csat_response then :submitted
-            elsif survey.stale_pending? then :unconfirmed
-            elsif !survey.delivered? then :sending
-            elsif survey.expired? then :expired
-            else :awaiting
-            end
-    l("label_csat_state_#{state}")
-  end
-
   def csat_usage_status_tag(status)
     content_tag(:span, l("label_csat_usage_#{status}"), class: "csat-status csat-#{status.to_s.dasherize}")
   end
@@ -42,6 +32,10 @@ module RedmineCsatUsageReportsHelper
     findings = report.setup_problems.map { |problem| l("text_csat_setup_#{problem}") }
     if overall.missed.positive?
       findings << l(:text_csat_finding_missed, missed: overall.missed, due: overall.due)
+    end
+    if report.undiagnosed_count.positive?
+      findings << l(:text_csat_undiagnosed, limit: RedmineCsat::UsageReport::DIAGNOSIS_LIMIT,
+                                            count: report.undiagnosed_count)
     end
     if overall.low_response?
       findings << l(:text_csat_finding_low_response, rate: csat_percent(overall.response_rate),
