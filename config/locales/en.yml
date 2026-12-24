@@ -3,6 +3,51 @@ en:
   project_module_redmine_csat: Customer satisfaction
   permission_view_csat_reports: View CSAT reports
 
+  permission_view_csat_usage_report: View CSAT usage report
+
+  label_csat_report: CSAT report
+  label_csat_usage_report: CSAT usage report
+  label_csat_usage_question: Is CSAT being used properly?
+  label_csat_usage_working: Working
+  label_csat_usage_low_response: Few answers
+  label_csat_usage_missing_surveys: Surveys missing
+  label_csat_usage_not_sending: Not sending
+  label_csat_usage_nothing_due: No surveys due
+  label_csat_state_submitted: Submitted
+  label_csat_state_commented: With a comment
+  label_csat_state_awaiting: Waiting for reply
+  label_csat_state_expired: Expired without an answer
+  label_csat_average_rating: Average rating
+  label_csat_total_surveys: Total surveys
+  label_csat_ticket_status: Ticket status
+  label_csat_missed_issues: Missed surveys
+  label_csat_coverage: Coverage
+  label_csat_open_settings: Open the CSAT settings
+  text_csat_usage_working: Finished issues are getting surveys and customers are answering them.
+  text_csat_usage_low_response: Surveys are going out, but few customers answer them.
+  text_csat_usage_missing_surveys: Some finished issues that should have had a survey did not get one.
+  text_csat_usage_not_sending: Surveys are not going out.
+  text_csat_usage_nothing_due: No survey was due in this period, so there is nothing to judge yet.
+  text_csat_usage_period: "Survey figures cover surveys sent between these dates. Finished issues are those that moved into a trigger status between these dates. Leave a date empty for no limit. Ticket status is the current one. Rating keeps the projects that have such a survey; the counts still include every rating."
+  text_csat_usage_statuses: "Coverage is the share of finished issues due a survey that got one. A project shows \"Surveys missing\" when coverage is under %{coverage}%, and \"Few answers\" when under %{response}% of at least %{minimum} surveys were answered. Unanswered surveys from the last 3 days are not counted for this."
+  text_csat_setup_disabled: The CSAT plugin is turned off in its settings.
+  text_csat_setup_no_trigger_status: No trigger status is selected in the CSAT settings, so no survey can be sent.
+  text_csat_setup_no_recipient: Neither a customer role nor an owner-email field is selected in the CSAT settings, so no customer can be found.
+  text_csat_setup_mail_off: Redmine is not set up to send email.
+  text_csat_setup_auto_submit: "\"Submit the rating automatically\" is on. Email security scanners can trigger it, so some ratings may not come from customers."
+  text_csat_finding_missed: "%{missed} of %{due} finished issues that were due a survey did not get one."
+  text_csat_finding_low_response: "The response rate is %{rate}. The report expects at least %{target}%."
+  text_csat_finding_poor:
+    one: 1 Poor rating has no follow-up issue.
+    other: "%{count} Poor ratings have no follow-up issue."
+  text_csat_finding_unconfirmed:
+    one: 1 survey email was never confirmed as sent. Check the background job queue.
+    other: "%{count} survey emails were never confirmed as sent. Check the background job queue."
+  text_csat_finding_no_module:
+    one: "1 active project does not have the Customer satisfaction module enabled, so it sends no surveys: %{names}"
+    other: "%{count} active projects do not have the Customer satisfaction module enabled, so they send no surveys: %{names}"
+  text_csat_undiagnosed: "Only the latest %{limit} finished issues without a survey were checked; %{count} older ones are not included in the figures."
+
   label_csat_score: CSAT score
   label_csat_response_rate: Response rate
   label_csat_sent: Surveys delivered
