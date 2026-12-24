@@ -27,6 +27,13 @@ module RedmineCsat
       @skipped = skipped
     end
 
+    # One summary for several, for example a total row.
+    def self.combine(summaries)
+      new(summaries.flat_map(&:surveys),
+          surveyed: summaries.sum(&:surveyed),
+          skipped: summaries.map(&:skipped).reduce({}) { |all, skipped| all.merge(skipped) { |_, a, b| a + b } })
+    end
+
     def sent = surveys.size
     def submitted = answered.size
     def comments = surveys.count(&:commented)

@@ -31,6 +31,16 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     assert_response 403
   end
 
+  test 'the top bar link is only shown to those who can open the report' do
+    @controller = ProjectsController.new
+    get :show, params: { id: 1 }
+    assert_select '#top-menu a.redmine-csat-usage', 1
+
+    Role.find(1).remove_permission!(:view_csat_usage_report)
+    get :show, params: { id: 1 }
+    assert_select 'a.redmine-csat-usage', 0
+  end
+
   test 'the older report permission does not open this report' do
     Role.find(1).remove_permission!(:view_csat_usage_report)
     Role.find(1).add_permission!(:view_csat_reports)
@@ -57,7 +67,7 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     get :index
 
     assert_response :success
-    assert_select '#csat-usage-projects tbody tr', 2
+    assert_select '#csat-usage-projects tbody tr', 3 # two projects and the total
     assert_select '#csat-usage-verdict', text: /do not have the Customer satisfaction module/
   end
 
@@ -75,6 +85,34 @@ class RedmineCsatUsageReportsControllerTest < Redmine::ControllerTest
     end
     get :index, params: { show: 'poor' }
     assert_select '#csat-usage-surveys', 0
+  end
+
+  test 'the project table counts each rating and the surveys waiting for a reply' do
+    create_csat_response(create_csat_request(issue: Issue.find(3), raw_token: 'c'), rating: RedmineCsatResponse::POOR)
+    get :index
+    cells = css_select('#csat-usage-projects tbody tr:first-child td').map { |cell| cell.text.strip }
+    assert_equal %w[3 1 0 1 1 0], cells[1..6] # total, Great, OK, Poor, waiting, expired
+  end
+
+  test 'filters the whole report by ticket status' do
+    Issue.find(2).update_columns(status_id: 5)
+    { '5' => 1, 'closed' => 1, 'open' => 1, '' => 2, 'bogus' => 2 }.each do |status, count|
+      get :index, params: { issue_status: status }
+      assert_response :success
+      assert_select '#csat-usage-surveys tbody tr', count, status
+      assert_equal count.to_s, css_select('.csat-tile strong').first.text
+    end
+  end
+
+  test 'the rating filter only keeps projects that have such a survey' do
+    enable_csat(Project.find(3))
+    create_csat_request(issue: Issue.find(5), raw_token: 'other')
+    @request.session[:user_id] = 1
+
+    get :index, params: { show: 'great' }
+    assert_select '#csat-usage-projects tbody tr', 1
+    get :index, params: { show: 'poor' }
+    assert_select '#csat-usage-projects', 0
   end
 
   test 'the period defaults to 90 days and an empty date removes the limit' do

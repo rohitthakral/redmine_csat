@@ -28,9 +28,12 @@ Redmine::Plugin.register :redmine_csat do
        after: :activity,
        param: :project_id
 
-  menu :application_menu,
+  # In the top bar rather than the project tabs: it covers all projects, and the
+  # link only appears for administrators and roles with the permission.
+  menu :top_menu,
        :redmine_csat_usage,
        { controller: 'redmine_csat_usage_reports', action: 'index' },
-       caption: :label_csat_usage_report,
+       caption: :label_csat_report,
+       after: :projects,
        if: proc { User.current.allowed_to?(:view_csat_usage_report, nil, global: true) }
 end

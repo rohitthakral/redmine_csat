@@ -263,7 +263,7 @@ email** on the settings page. Then run an end-to-end test:
 2. Move the issue to a trigger status.
 3. Check that the email arrives. Click a button, add a comment and press
    **Submit**.
-4. Open **Customer satisfaction** in the project menu and check that the
+4. Open **CSAT report** in the top bar and check that the
    answer appears.
 
 ## Customising the survey email
@@ -385,8 +385,8 @@ reports* permission.
 ## The usage report
 
 **CSAT usage report** (`/csat/usage`) shows whether CSAT is being used properly
-across projects. Open it from the menu on the *Projects* page, or from the link
-on a project's *Customer satisfaction* page. It needs the *View CSAT usage
+across projects. Open **CSAT report** in the bar at the top of every page, or use
+the link on a project's *Customer satisfaction* page. It needs the *View CSAT usage
 report* permission, and covers the projects where the user has it and the
 module is enabled. Administrators see all of those projects, and are told which
 active projects do not have the module.
@@ -396,13 +396,17 @@ active projects do not have the module.
   follow-up, and emails that were never confirmed as sent.
 - **Figures:** surveys delivered, submitted, awaiting an answer and expired,
   response rate, CSAT score, average rating (1 Poor to 3 Great) and comments.
-- **Projects:** the same per project, those needing attention first.
+- **Projects:** total surveys, Great, OK, Poor, waiting for reply and expired
+  counts per project, with a total row. Those needing attention come first.
   *Coverage* is the share of finished issues due a survey that got one.
 - **Finished issues without a survey:** why, with links to the issues.
 - **Survey emails:** each email with its recipient, status, rating, comment and
   follow-up. The filter and the **CSV** export use the same list.
 
-The period defaults to the last 90 days.
+**Filters:** project, date sent, ticket status and rating. Project, date and
+ticket status (the ticket's current status) apply to the whole report. Rating
+picks the survey emails listed, and the projects that have any; the counts
+still include every rating. The period defaults to the last 90 days.
 
 Skipped surveys are not recorded when they happen. The report works out the
 reasons from the current settings, so they can be wrong for issues finished

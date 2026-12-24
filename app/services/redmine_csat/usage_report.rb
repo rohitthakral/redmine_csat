@@ -12,13 +12,15 @@ module RedmineCsat
     # the most recent ones are examined.
     DIAGNOSIS_LIMIT = 500
 
-    FILTERS = %w[submitted great okay poor commented awaiting expired unconfirmed].freeze
+    FILTERS = %w[great okay poor awaiting submitted commented expired unconfirmed].freeze
 
     attr_reader :projects
 
-    def initialize(projects, from: nil, to: nil, user: User.current)
+    # issue_status: 'open', 'closed' or a status id; the current status counts.
+    def initialize(projects, from: nil, to: nil, issue_status: nil, user: User.current)
       @projects = projects.to_a
       @user = user
+      @issue_status = issue_status
       @from = day_start(from) if from
       @to = day_start(to + 1) if to
     end
@@ -41,6 +43,14 @@ module RedmineCsat
         summaries.sort_by { |project, summary| [UsageSummary::STATUSES.index(summary.status), project.name.downcase] }
                  .to_h
       end
+    end
+
+    # The projects that have a survey matching the filter.
+    def projects_matching(filter)
+      return by_project unless filter
+
+      ids = Issue.where(id: survey_requests(filter).reorder(nil).select(:issue_id)).distinct.pluck(:project_id)
+      by_project.select { |project, _| ids.include?(project.id) }
     end
 
     # { first day of month => summary }, newest first.
@@ -106,7 +116,14 @@ module RedmineCsat
     private
 
     def visible_issue_ids
-      Issue.visible(@user).where(project_id: projects.map(&:id)).select(:id)
+      scope = Issue.visible(@user).where(project_id: projects.map(&:id))
+      scope =
+        case @issue_status
+        when nil then scope
+        when 'open', 'closed' then scope.where(status_id: IssueStatus.where(is_closed: @issue_status == 'closed').select(:id))
+        else scope.where(status_id: @issue_status)
+        end
+      scope.select(:id)
     end
 
     def requests
