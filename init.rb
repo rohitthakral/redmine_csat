@@ -11,13 +11,14 @@ Redmine::Plugin.register :redmine_csat do
   name 'Redmine CSAT'
   author 'Target Integration'
   description 'Customer satisfaction surveys for Redmine issues with customer-role and owner-email recipient resolution.'
-  version '0.2.0'
+  version '0.3.0'
   requires_redmine version_or_higher: '6.1.2'
 
   settings default: RedmineCsat::Settings::DEFAULTS, partial: 'settings/redmine_csat_settings'
 
   project_module :redmine_csat do
     permission :view_csat_reports, { redmine_csat_reports: [:index] }
+    permission :view_csat_usage_report, { redmine_csat_usage_reports: [:index] }, require: :member, read: true
   end
 
   menu :project_menu,
@@ -26,4 +27,10 @@ Redmine::Plugin.register :redmine_csat do
        caption: :label_redmine_csat,
        after: :activity,
        param: :project_id
+
+  menu :application_menu,
+       :redmine_csat_usage,
+       { controller: 'redmine_csat_usage_reports', action: 'index' },
+       caption: :label_csat_usage_report,
+       if: proc { User.current.allowed_to?(:view_csat_usage_report, nil, global: true) }
 end

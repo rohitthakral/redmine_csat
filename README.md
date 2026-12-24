@@ -6,7 +6,7 @@ asking how their experience was: **Great**, **OK** or **Poor**. Answers appear
 in a per-project report, and Poor answers can open a follow-up issue
 automatically.
 
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Requires:** Redmine 6.1.2 or later (Rails 7.2, Ruby 3.2+)
 - **Licence:** see `LICENSE`
 
@@ -19,10 +19,11 @@ automatically.
 5. [Customising the survey email](#customising-the-survey-email)
 6. [Who receives the survey](#who-receives-the-survey)
 7. [The project report](#the-project-report)
-8. [Data retention and privacy](#data-retention-and-privacy)
-9. [Testing](#testing)
-10. [Troubleshooting](#troubleshooting)
-11. [Uninstalling](#uninstalling)
+8. [The usage report](#the-usage-report)
+9. [Data retention and privacy](#data-retention-and-privacy)
+10. [Testing](#testing)
+11. [Troubleshooting](#troubleshooting)
+12. [Uninstalling](#uninstalling)
 
 ## How it works
 
@@ -88,7 +89,7 @@ touch tmp/restart.txt
 ### 4. Check the installation
 
 Go to **Administration → Plugins**. *Redmine CSAT* should be listed with
-version 0.2.0 and a **Configure** link.
+version 0.3.0 and a **Configure** link.
 
 ### 5. Check Redmine's email and URL settings
 
@@ -248,6 +249,9 @@ to the internal roles that should see results (for example *Manager*). Do
 **not** give it to the customer role: the report shows customer names, email
 addresses and comments.
 
+Give **View CSAT usage report** to the *Project Manager* role. Administrators
+always have access. See [The usage report](#the-usage-report).
+
 ### Quick test
 
 To check the email design first, use **Preview email** or **Send a test
@@ -378,6 +382,34 @@ reports* permission.
   flag to see the reason.
 - **CSV export:** use the *CSV* link at the bottom of the report.
 
+## The usage report
+
+**CSAT usage report** (`/csat/usage`) shows whether CSAT is being used properly
+across projects. Open it from the menu on the *Projects* page, or from the link
+on a project's *Customer satisfaction* page. It needs the *View CSAT usage
+report* permission, and covers the projects where the user has it and the
+module is enabled. Administrators see all of those projects, and are told which
+active projects do not have the module.
+
+- **Is CSAT being used properly?** An overall status with what needs attention:
+  incomplete settings, missed surveys, few answers, Poor ratings without a
+  follow-up, and emails that were never confirmed as sent.
+- **Figures:** surveys delivered, submitted, awaiting an answer and expired,
+  response rate, CSAT score, average rating (1 Poor to 3 Great) and comments.
+- **Projects:** the same per project, those needing attention first.
+  *Coverage* is the share of finished issues due a survey that got one.
+- **Finished issues without a survey:** why, with links to the issues.
+- **Survey emails:** each email with its recipient, status, rating, comment and
+  follow-up. The filter and the **CSV** export use the same list.
+
+The period defaults to the last 90 days.
+
+Skipped surveys are not recorded when they happen. The report works out the
+reasons from the current settings, so they can be wrong for issues finished
+before a settings change. At most the latest 500 issues without a survey are
+checked. An issue counts as finished when it *changes* into a trigger status,
+and issues finished before the first survey on this Redmine are not counted.
+
 ## Data retention and privacy
 
 - Survey links contain a random 256-bit token. Only its SHA-256 digest is
@@ -385,7 +417,7 @@ reports* permission.
 - An HMAC of the respondent's IP address (keyed with Redmine's secret key) is
   stored to help spot abuse. This still counts as personal data under GDPR.
 - Customer emails and comments are visible to anyone with *View CSAT
-  reports*.
+  reports* or *View CSAT usage report*.
 - With background delivery on, the raw token sits in the job queue until the
   email is sent.
 

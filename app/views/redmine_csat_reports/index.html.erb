@@ -1,4 +1,9 @@
 <% html_title l(:label_redmine_csat) %>
+<% if User.current.allowed_to?(:view_csat_usage_report, @project) %>
+  <div class="contextual">
+    <%= link_to l(:label_csat_usage_report), redmine_csat_usage_report_path(project: @project.identifier) %>
+  </div>
+<% end %>
 <h2><%= l(:label_redmine_csat) %></h2>
 
 <%= form_tag redmine_csat_report_path(@project), method: :get, id: 'csat-filters' do %>
